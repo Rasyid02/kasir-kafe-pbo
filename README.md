@@ -1,6 +1,6 @@
 # Kasir Kafe — Aplikasi Desktop Java Swing
 
-Proyek UAS mata kuliah **Pemrograman Berorientasi Objek (INF124308)**, S1 Informatika, Fakultas Ilmu Komputer, UPN "Veteran" Jakarta (Semester Ganjil TA 2026/2027).
+Proyek UAS mata kuliah **Pemrograman Berorientasi Objek**, S1 Informatika, Fakultas Ilmu Komputer, UPN "Veteran" Jakarta.
 
 Aplikasi ini adalah sistem kasir kafe (Point of Sale) berbasis desktop menggunakan **Java Swing** di **Apache NetBeans** dengan penyimpanan data otomatis ke file `.csv` lokal (tanpa perlu instalasi database).
 
