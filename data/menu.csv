@@ -1,0 +1,9 @@
+kode;nama;kategori;hargaDasar;stok;atribut1;atribut2
+MK01;Nasi Goreng Kafe;Makanan;25000.0;15;2000.0;2
+MK02;Croissant Butter;Makanan;22000.0;12;1500.0;0
+MK03;Kentang Goreng;Makanan;18000.0;20;1000.0;1
+MK04;Rice Bowl Chicken Katsu;Makanan;28000.0;5;2000.0;3
+MN01;Es Kopi Susu Gula Aren;Minuman;20000.0;24;Large;true
+MN02;Caffe Latte;Minuman;24000.0;14;Regular;false
+MN03;Matcha Latte;Minuman;25000.0;15;Large;true
+MN04;Americano;Minuman;18000.0;19;Regular;true

@@ -1,0 +1,5 @@
+idTransaksi;kodeMenu;namaMenu;kategori;hargaDasar;atribut1;atribut2;jumlah
+TRX-0001;MN04;Americano;Minuman;18000.0;Regular;true;1
+TRX-0002;MN01;Es Kopi Susu Gula Aren;Minuman;20000.0;Large;true;1
+TRX-0003;MN02;Caffe Latte;Minuman;24000.0;Regular;false;4
+TRX-0004;MK04;Rice Bowl Chicken Katsu;Makanan;28000.0;2000.0;3;5
