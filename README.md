@@ -12,8 +12,8 @@ Aplikasi ini adalah sistem kasir kafe (Point of Sale) berbasis desktop menggunak
 |---|---|---|---|
 | 1 | Fauzi Surya Rasyid | 2510511038 | Arsitektur Sistem & Modul Kelola Menu |
 | 2 | Dimitri Putranto | 2510511059 | Modul Transaksi, Keranjang & Pembayaran |
-| 3 | Nofita | [NIM] | Modul Login, Dashboard, Validasi & Exception |
-| 4 | Halwa Syahidah] | [NIM] | Modul Riwayat, Cetak Struk & QA |
+| 3 | Nofita | 2510511042 | Modul Login, Dashboard, Validasi & Exception |
+| 4 | Halwa Syahidah] | 2510511064 | Modul Riwayat, Cetak Struk & QA |
 
 **Dosen Pengampu:** Dr. Noor Falih, S.Kom., M.T.
 
