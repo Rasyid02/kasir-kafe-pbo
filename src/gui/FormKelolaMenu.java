@@ -6,6 +6,8 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -28,6 +30,7 @@ import service.Validator;
 
 public class FormKelolaMenu extends JFrame {
     private MenuService menuService;
+    private boolean sedangMuatTabel;
 
     private JTextField txtKode;
     private JTextField txtNama;
@@ -51,6 +54,13 @@ public class FormKelolaMenu extends JFrame {
         initComponents();
         aturFieldSesuaiTipe();
         muatTabel(menuService.getDaftarMenu());
+
+        addWindowFocusListener(new WindowAdapter() {
+            @Override
+            public void windowGainedFocus(WindowEvent e) {
+                muatTabel(menuService.cariByNama(txtCari.getText()));
+            }
+        });
     }
 
     private void initComponents() {
@@ -134,7 +144,7 @@ public class FormKelolaMenu extends JFrame {
         tblMenu = new JTable(modelTabel);
         tblMenu.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblMenu.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
+            if (!e.getValueIsAdjusting() && !sedangMuatTabel) {
                 isiFormDariTabel();
             }
         });
@@ -263,8 +273,17 @@ public class FormKelolaMenu extends JFrame {
     }
 
     private void muatTabel(ArrayList<MenuItem> daftar) {
+        String kodeTerpilih = null;
+        int barisAktif = tblMenu.getSelectedRow();
+        if (barisAktif != -1 && barisAktif < modelTabel.getRowCount()) {
+            kodeTerpilih = String.valueOf(modelTabel.getValueAt(barisAktif, 0));
+        }
+
+        sedangMuatTabel = true;
         modelTabel.setRowCount(0);
-        for (MenuItem item : daftar) {
+        int indeksPulih = -1;
+        for (int i = 0; i < daftar.size(); i++) {
+            MenuItem item = daftar.get(i);
             modelTabel.addRow(new Object[]{
                 item.getKode(),
                 item.getNama(),
@@ -274,7 +293,14 @@ public class FormKelolaMenu extends JFrame {
                 item.getDeskripsiKhusus(),
                 item.getStok()
             });
+            if (kodeTerpilih != null && kodeTerpilih.equals(item.getKode())) {
+                indeksPulih = i;
+            }
         }
+        if (indeksPulih != -1) {
+            tblMenu.setRowSelectionInterval(indeksPulih, indeksPulih);
+        }
+        sedangMuatTabel = false;
     }
 
     private void resetForm() {

@@ -3,6 +3,8 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
@@ -40,6 +42,13 @@ public class FormRiwayat extends JFrame {
         setLocationRelativeTo(null);
         initComponents();
         muatTabel(riwayatService.getSemuaTransaksi());
+
+        addWindowFocusListener(new WindowAdapter() {
+            @Override
+            public void windowGainedFocus(WindowEvent e) {
+                terapkanFilter();
+            }
+        });
     }
 
     private void initComponents() {
@@ -111,8 +120,16 @@ public class FormRiwayat extends JFrame {
     }
 
     private void muatTabel(ArrayList<Transaksi> daftar) {
+        String idTerpilih = null;
+        int barisAktif = tblRiwayat.getSelectedRow();
+        if (barisAktif != -1 && barisAktif < modelTabel.getRowCount()) {
+            idTerpilih = String.valueOf(modelTabel.getValueAt(barisAktif, 0));
+        }
+
         modelTabel.setRowCount(0);
-        for (Transaksi trx : daftar) {
+        int indeksPulih = -1;
+        for (int i = 0; i < daftar.size(); i++) {
+            Transaksi trx = daftar.get(i);
             modelTabel.addRow(new Object[]{
                 trx.getIdTransaksi(),
                 trx.getTanggalWaktu().format(FORMAT_WAKTU),
@@ -120,6 +137,12 @@ public class FormRiwayat extends JFrame {
                 trx.getMetodePembayaran().getNamaMetode(),
                 String.format("Rp %,.0f", trx.getTotalTagihan())
             });
+            if (idTerpilih != null && idTerpilih.equals(trx.getIdTransaksi())) {
+                indeksPulih = i;
+            }
+        }
+        if (indeksPulih != -1) {
+            tblRiwayat.setRowSelectionInterval(indeksPulih, indeksPulih);
         }
         lblRingkasan.setText(String.format(
                 "Total Transaksi: %d   |   Total Omzet: Rp %,.0f",

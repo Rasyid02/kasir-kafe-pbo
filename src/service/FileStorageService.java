@@ -114,7 +114,7 @@ public class FileStorageService {
         try (BufferedWriter writerTrx = new BufferedWriter(new FileWriter(FILE_TRANSAKSI));
              BufferedWriter writerDetail = new BufferedWriter(new FileWriter(FILE_DETAIL))) {
 
-            writerTrx.write("idTransaksi;waktu;idKasir;namaKasir;metodeBayar;totalTagihan;uangDiterima;kembalian");
+            writerTrx.write("idTransaksi;waktu;idKasir;namaKasir;metodeBayar;keteranganBayar;totalTagihan;uangDiterima;kembalian");
             writerTrx.newLine();
 
             writerDetail.write("idTransaksi;kodeMenu;namaMenu;kategori;hargaDasar;atribut1;atribut2;jumlah");
@@ -127,6 +127,7 @@ public class FileStorageService {
                         bersihkanTeks(trx.getKasir().getIdKasir()),
                         bersihkanTeks(trx.getKasir().getNamaKasir()),
                         bersihkanTeks(trx.getMetodePembayaran().getNamaMetode()),
+                        bersihkanTeks(trx.getMetodePembayaran().getKeterangan()),
                         String.valueOf(trx.getTotalTagihan()),
                         String.valueOf(trx.getUangDiterima()),
                         String.valueOf(trx.getKembalian())));
@@ -185,10 +186,21 @@ public class FileStorageService {
                 String idTrx = kolom[0];
                 LocalDateTime waktu = LocalDateTime.parse(kolom[1]);
                 Kasir kasir = new Kasir(kolom[2], kolom[3], "", "");
-                MetodePembayaran metode = buatMetode(kolom[4]);
-                double uangDiterima = Double.parseDouble(kolom[6]);
-                double kembalian = Double.parseDouble(kolom[7]);
+                String keterangan;
+                double uangDiterima;
+                double kembalian;
 
+                if (kolom.length >= 9) {
+                    keterangan = kolom[5];
+                    uangDiterima = Double.parseDouble(kolom[7]);
+                    kembalian = Double.parseDouble(kolom[8]);
+                } else {
+                    keterangan = "";
+                    uangDiterima = Double.parseDouble(kolom[6]);
+                    kembalian = Double.parseDouble(kolom[7]);
+                }
+
+                MetodePembayaran metode = buatMetode(kolom[4], keterangan);
                 Transaksi trx = new Transaksi(idTrx, waktu, kasir, metode);
                 trx.setPembayaran(uangDiterima, kembalian);
                 hasil.add(trx);
@@ -241,11 +253,11 @@ public class FileStorageService {
         return hasil;
     }
 
-    private static MetodePembayaran buatMetode(String namaMetode) {
+    private static MetodePembayaran buatMetode(String namaMetode, String keterangan) {
         if ("QRIS".equalsIgnoreCase(namaMetode)) {
-            return new BayarQRIS();
+            return new BayarQRIS(keterangan);
         } else if ("Transfer Bank".equalsIgnoreCase(namaMetode)) {
-            return new BayarTransfer();
+            return new BayarTransfer(keterangan);
         }
         return new BayarTunai();
     }

@@ -9,6 +9,8 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -64,6 +66,14 @@ public class FormKasir extends JFrame {
         initComponents();
         muatTabelMenu(menuService.getDaftarMenu());
         muatTabelKeranjang();
+
+        addWindowFocusListener(new WindowAdapter() {
+            @Override
+            public void windowGainedFocus(WindowEvent e) {
+                muatTabelMenu(menuService.cariByNama(txtCariMenu.getText()));
+                muatTabelKeranjang();
+            }
+        });
     }
 
     private void initComponents() {
@@ -245,8 +255,16 @@ public class FormKasir extends JFrame {
     }
 
     private void muatTabelMenu(ArrayList<MenuItem> daftar) {
+        String kodeTerpilih = null;
+        int barisAktif = tblMenu.getSelectedRow();
+        if (barisAktif != -1 && barisAktif < modelMenu.getRowCount()) {
+            kodeTerpilih = String.valueOf(modelMenu.getValueAt(barisAktif, 0));
+        }
+
         modelMenu.setRowCount(0);
-        for (MenuItem item : daftar) {
+        int indeksPulih = -1;
+        for (int i = 0; i < daftar.size(); i++) {
+            MenuItem item = daftar.get(i);
             modelMenu.addRow(new Object[]{
                 item.getKode(),
                 item.getNama(),
@@ -254,6 +272,12 @@ public class FormKasir extends JFrame {
                 String.format("Rp %,.0f", item.hitungHargaAkhir()),
                 item.getStok()
             });
+            if (kodeTerpilih != null && kodeTerpilih.equals(item.getKode())) {
+                indeksPulih = i;
+            }
+        }
+        if (indeksPulih != -1) {
+            tblMenu.setRowSelectionInterval(indeksPulih, indeksPulih);
         }
     }
 
