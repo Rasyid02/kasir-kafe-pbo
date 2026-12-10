@@ -47,9 +47,6 @@ import model.ItemPesanan;
 import model.Kasir;
 import model.MenuItem;
 import model.Transaksi;
-import payment.BayarQRIS;
-import payment.BayarTransfer;
-import payment.BayarTunai;
 import payment.MetodePembayaran;
 import service.MenuService;
 import service.TransaksiService;
@@ -57,7 +54,6 @@ import service.Validator;
 
 public class FormKasir extends JFrame {
     private static final String NAMA_KAFE = "Veteran Java";
-    private static final Locale LOCALE_ID = Locale.forLanguageTag("id-ID");
     private static final Color WARNA_KURANG = new Color(185, 58, 48);
 
     private final Kasir kasirAktif;
@@ -249,6 +245,7 @@ public class FormKasir extends JFrame {
         });
 
         TemaUI.ModernButton btnResetCari = TemaUI.buatTombolNetral("Reset");
+        btnResetCari.setBorder(new EmptyBorder(6, 10, 6, 10));
         btnResetCari.setPreferredSize(new Dimension(74, 36));
         btnResetCari.addActionListener(e -> {
             txtCariMenu.setText("");
@@ -300,7 +297,10 @@ public class FormKasir extends JFrame {
         qtyGroup.add(Box.createHorizontalStrut(4));
 
         TemaUI.ModernButton btnKurang = TemaUI.buatTombolNetral("-");
-        btnKurang.setPreferredSize(new Dimension(34, 36));
+        btnKurang.setFont(TemaUI.font(Font.BOLD, 15));
+        btnKurang.setBorder(new EmptyBorder(0, 0, 0, 0));
+        btnKurang.setMargin(new Insets(0, 0, 0, 0));
+        btnKurang.setPreferredSize(new Dimension(36, 36));
         btnKurang.addActionListener(e -> ubahJumlah(-1));
 
         txtJumlah = TemaUI.buatTextField("1", 4);
@@ -309,7 +309,10 @@ public class FormKasir extends JFrame {
         txtJumlah.addActionListener(e -> aksiTambahKeranjang());
 
         TemaUI.ModernButton btnTambahQty = TemaUI.buatTombolNetral("+");
-        btnTambahQty.setPreferredSize(new Dimension(34, 36));
+        btnTambahQty.setFont(TemaUI.font(Font.BOLD, 15));
+        btnTambahQty.setBorder(new EmptyBorder(0, 0, 0, 0));
+        btnTambahQty.setMargin(new Insets(0, 0, 0, 0));
+        btnTambahQty.setPreferredSize(new Dimension(36, 36));
         btnTambahQty.addActionListener(e -> ubahJumlah(1));
 
         qtyGroup.add(btnKurang);
@@ -353,11 +356,13 @@ public class FormKasir extends JFrame {
         cartActions.setOpaque(false);
 
         TemaUI.ModernButton btnHapusItem = TemaUI.buatTombolNetral("Hapus Item");
-        btnHapusItem.setPreferredSize(new Dimension(96, 32));
+        btnHapusItem.setBorder(new EmptyBorder(6, 10, 6, 10));
+        btnHapusItem.setPreferredSize(new Dimension(102, 32));
         btnHapusItem.addActionListener(e -> aksiHapusKeranjang());
 
         TemaUI.ModernButton btnKosongkan = TemaUI.buatTombolDangerSoft("Kosongkan");
-        btnKosongkan.setPreferredSize(new Dimension(96, 32));
+        btnKosongkan.setBorder(new EmptyBorder(6, 10, 6, 10));
+        btnKosongkan.setPreferredSize(new Dimension(102, 32));
         btnKosongkan.addActionListener(e -> {
             if (!transaksiService.getKeranjang().isEmpty()) {
                 transaksiService.kosongkanKeranjang();
@@ -531,6 +536,7 @@ public class FormKasir extends JFrame {
     private TemaUI.ModernButton buatTombolNominal(String label, double nominal) {
         TemaUI.ModernButton btn = TemaUI.buatTombolNetral(label);
         btn.setFont(TemaUI.font(Font.BOLD, 11));
+        btn.setBorder(new EmptyBorder(4, 6, 4, 6));
         btn.setPreferredSize(new Dimension(0, 28));
         btn.addActionListener(e -> {
             if (!"Tunai".equals(String.valueOf(cmbMetodeBayar.getSelectedItem()))) {
@@ -564,12 +570,7 @@ public class FormKasir extends JFrame {
 
     private MetodePembayaran ambilMetodePembayaran() {
         String pilihan = String.valueOf(cmbMetodeBayar.getSelectedItem());
-        if ("QRIS".equals(pilihan)) {
-            return new BayarQRIS();
-        } else if ("Transfer Bank".equals(pilihan)) {
-            return new BayarTransfer();
-        }
-        return new BayarTunai();
+        return transaksiService.buatMetodePembayaran(pilihan);
     }
 
     private void aksiTambahKeranjang() {
@@ -633,10 +634,10 @@ public class FormKasir extends JFrame {
             double uang = Double.parseDouble(teksUang);
             double selisih = uang - total;
             if (selisih < 0) {
-                lblKembalian.setText("Kurang " + formatRupiah(Math.abs(selisih)));
+                lblKembalian.setText("Kurang " + TemaUI.formatRupiah(Math.abs(selisih)));
                 lblKembalian.setForeground(WARNA_KURANG);
             } else {
-                lblKembalian.setText(formatRupiah(selisih));
+                lblKembalian.setText(TemaUI.formatRupiah(selisih));
                 lblKembalian.setForeground(TemaUI.SUCCESS);
             }
         } catch (NumberFormatException ex) {
@@ -686,7 +687,7 @@ public class FormKasir extends JFrame {
                     item.getKode(),
                     item.getNama(),
                     item.getClass().getSimpleName(),
-                    formatRupiah(item.hitungHargaAkhir()),
+                    TemaUI.formatRupiah(item.hitungHargaAkhir()),
                     item.getStok()
             });
             if (kodeTerpilih != null && kodeTerpilih.equals(item.getKode())) {
@@ -708,17 +709,13 @@ public class FormKasir extends JFrame {
                     item.getMenu().getKode(),
                     item.getMenu().getNama(),
                     item.getMenu().getClass().getSimpleName(),
-                    formatRupiah(item.getMenu().hitungHargaAkhir()),
+                    TemaUI.formatRupiah(item.getMenu().hitungHargaAkhir()),
                     item.getJumlah(),
-                    formatRupiah(item.hitungSubtotal())
+                    TemaUI.formatRupiah(item.hitungSubtotal())
             });
         }
         lblInfoKeranjang.setText("(" + totalQty + " item)");
-        lblTotalTagihan.setText(formatRupiah(transaksiService.hitungTotalKeranjang()));
+        lblTotalTagihan.setText(TemaUI.formatRupiah(transaksiService.hitungTotalKeranjang()));
         sesuaikanInputNominal();
-    }
-
-    private String formatRupiah(double nominal) {
-        return "Rp " + String.format(LOCALE_ID, "%,.0f", nominal);
     }
 }

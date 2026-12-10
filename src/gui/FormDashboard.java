@@ -24,7 +24,6 @@ import java.awt.geom.RoundRectangle2D;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -47,13 +46,12 @@ public class FormDashboard extends JFrame {
     private static final String NAMA_KAFE = "Veteran Java";
     private static final String SUB_BRAND = "Sistem Kasir";
 
-    private static final Locale LOCALE_ID = Locale.forLanguageTag("id-ID");
     private static final DateTimeFormatter FORMAT_WAKTU =
-            DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy  •  HH:mm:ss", LOCALE_ID);
+            DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy  •  HH:mm:ss", TemaUI.LOCALE_ID);
     private static final DateTimeFormatter FORMAT_JAM =
-            DateTimeFormatter.ofPattern("HH:mm", LOCALE_ID);
+            DateTimeFormatter.ofPattern("HH:mm", TemaUI.LOCALE_ID);
     private static final DateTimeFormatter FORMAT_JAM_DETIK =
-            DateTimeFormatter.ofPattern("HH:mm:ss", LOCALE_ID);
+            DateTimeFormatter.ofPattern("HH:mm:ss", TemaUI.LOCALE_ID);
 
     private final Kasir kasirAktif;
     private final MenuService menuService;
@@ -69,6 +67,9 @@ public class FormDashboard extends JFrame {
     private JLabel lblRataRataStruk;
     private JLabel lblTerakhirSinkron;
     private Timer clockTimer;
+    private FormKasir formKasir;
+    private FormKelolaMenu formKelolaMenu;
+    private FormRiwayat formRiwayat;
 
     public FormDashboard(Kasir kasirAktif) {
         this.kasirAktif = kasirAktif;
@@ -705,8 +706,8 @@ public class FormDashboard extends JFrame {
     }
 
     private void daftarPintasanKeyboard() {
-        var inputMap = getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-        var actionMap = getRootPane().getActionMap();
+        javax.swing.InputMap inputMap = getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        javax.swing.ActionMap actionMap = getRootPane().getActionMap();
 
         pasangPintasan(inputMap, actionMap, "F1", "bukaKasir", this::bukaFormKasir);
         pasangPintasan(inputMap, actionMap, "F2", "bukaMenu", this::bukaFormKelolaMenu);
@@ -747,7 +748,7 @@ public class FormDashboard extends JFrame {
 
         Duration durasi = Duration.between(waktuMulaiShift, sekarang);
         long jam = durasi.toHours();
-        long menit = durasi.toMinutesPart();
+        long menit = durasi.toMinutes() % 60;
         if (jam > 0) {
             lblDurasiShift.setText(jam + " jam " + menit + " mnt");
         } else {
@@ -767,32 +768,52 @@ public class FormDashboard extends JFrame {
     }
 
     private void bukaFormKasir() {
-        new FormKasir(kasirAktif, menuService, transaksiService).setVisible(true);
+        if (formKasir == null || !formKasir.isDisplayable()) {
+            formKasir = new FormKasir(kasirAktif, menuService, transaksiService);
+        }
+        formKasir.setVisible(true);
+        formKasir.toFront();
     }
 
     private void bukaFormKelolaMenu() {
-        new FormKelolaMenu(menuService).setVisible(true);
+        if (formKelolaMenu == null || !formKelolaMenu.isDisplayable()) {
+            formKelolaMenu = new FormKelolaMenu(menuService);
+        }
+        formKelolaMenu.setVisible(true);
+        formKelolaMenu.toFront();
     }
 
     private void bukaFormRiwayat() {
-        new FormRiwayat(riwayatService).setVisible(true);
+        if (formRiwayat == null || !formRiwayat.isDisplayable()) {
+            formRiwayat = new FormRiwayat(riwayatService);
+        }
+        formRiwayat.setVisible(true);
+        formRiwayat.toFront();
+    }
+
+    private void tutupSemuaFormAnak() {
+        if (formKasir != null && formKasir.isDisplayable()) {
+            formKasir.dispose();
+        }
+        if (formKelolaMenu != null && formKelolaMenu.isDisplayable()) {
+            formKelolaMenu.dispose();
+        }
+        if (formRiwayat != null && formRiwayat.isDisplayable()) {
+            formRiwayat.dispose();
+        }
     }
 
     private void perbaruiRingkasan() {
-        int jumlahMenu = menuService.getDaftarMenu().size();
+        int jumlahMenu = menuService.hitungJumlahMenu();
         int jumlahTransaksi = riwayatService.hitungJumlahTransaksi();
         double totalOmzet = riwayatService.hitungTotalOmzet();
-        double rataRata = jumlahTransaksi > 0 ? totalOmzet / jumlahTransaksi : 0;
+        double rataRata = riwayatService.hitungRataRataTransaksi();
 
         lblJumlahMenu.setText(String.valueOf(jumlahMenu));
         lblJumlahTransaksi.setText(String.valueOf(jumlahTransaksi));
-        lblTotalOmzet.setText(formatRupiah(totalOmzet));
-        lblRataRataStruk.setText(formatRupiah(rataRata));
+        lblTotalOmzet.setText(TemaUI.formatRupiah(totalOmzet));
+        lblRataRataStruk.setText(TemaUI.formatRupiah(rataRata));
         lblTerakhirSinkron.setText(LocalDateTime.now().format(FORMAT_JAM_DETIK));
-    }
-
-    private String formatRupiah(double nominal) {
-        return "Rp " + String.format(LOCALE_ID, "%,.0f", nominal);
     }
 
     private void prosesLogout() {
@@ -800,6 +821,7 @@ public class FormDashboard extends JFrame {
                 this, "Yakin ingin keluar dari sesi kasir?", "Konfirmasi Logout", JOptionPane.YES_NO_OPTION);
         if (konfirmasi == JOptionPane.YES_OPTION) {
             hentikanJamShift();
+            tutupSemuaFormAnak();
             new FormLogin().setVisible(true);
             dispose();
         }

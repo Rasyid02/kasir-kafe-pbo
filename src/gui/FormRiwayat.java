@@ -343,17 +343,15 @@ public class FormRiwayat extends JFrame {
         sedangMuatTabel = true;
         modelTabel.setRowCount(0);
         int indeksPulih = -1;
-        double subtotalFilter = 0;
 
         for (int i = 0; i < daftar.size(); i++) {
             Transaksi trx = daftar.get(i);
-            subtotalFilter += trx.getTotalTagihan();
             modelTabel.addRow(new Object[]{
                     trx.getIdTransaksi(),
                     trx.getTanggalWaktu().format(FORMAT_WAKTU),
                     trx.getKasir().getNamaKasir(),
                     trx.getMetodePembayaran().getNamaMetode(),
-                    String.format("Rp %,.0f", trx.getTotalTagihan())
+                    TemaUI.formatRupiah(trx.getTotalTagihan())
             });
             if (idTerpilih != null && idTerpilih.equals(trx.getIdTransaksi())) {
                 indeksPulih = i;
@@ -371,10 +369,11 @@ public class FormRiwayat extends JFrame {
             resetPratinjauStruk();
         }
 
+        double subtotalFilter = riwayatService.hitungTotalOmzet(daftar);
         lblInfoTabel.setText("Menampilkan " + daftar.size() + " transaksi");
         lblTotalTransaksi.setText(riwayatService.hitungJumlahTransaksi() + " Transaksi");
-        lblTotalOmzet.setText(String.format("Rp %,.0f", riwayatService.hitungTotalOmzet()));
-        lblRingkasanFilter.setText(String.format("Rp %,.0f (%d)", subtotalFilter, daftar.size()));
+        lblTotalOmzet.setText(TemaUI.formatRupiah(riwayatService.hitungTotalOmzet()));
+        lblRingkasanFilter.setText(TemaUI.formatRupiah(subtotalFilter) + " (" + daftar.size() + ")");
     }
 
     private void tampilkanStrukTerpilih() {

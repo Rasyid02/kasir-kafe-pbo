@@ -8,6 +8,9 @@ import model.ItemPesanan;
 import model.Kasir;
 import model.MenuItem;
 import model.Transaksi;
+import payment.BayarQRIS;
+import payment.BayarTransfer;
+import payment.BayarTunai;
 import payment.MetodePembayaran;
 
 public class TransaksiService {
@@ -70,6 +73,15 @@ public class TransaksiService {
             total += item.hitungSubtotal();
         }
         return total;
+    }
+
+    public MetodePembayaran buatMetodePembayaran(String namaMetode) {
+        if ("QRIS".equalsIgnoreCase(namaMetode)) {
+            return new BayarQRIS();
+        } else if ("Transfer Bank".equalsIgnoreCase(namaMetode)) {
+            return new BayarTransfer();
+        }
+        return new BayarTunai();
     }
 
     public Transaksi prosesCheckout(Kasir kasir, MetodePembayaran metode, double uangDiterima)
