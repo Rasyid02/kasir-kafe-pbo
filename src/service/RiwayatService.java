@@ -90,10 +90,24 @@ public class RiwayatService {
     }
 
     public double hitungTotalOmzet() {
+        return hitungTotalOmzet(daftarTransaksi);
+    }
+
+    public double hitungTotalOmzet(ArrayList<Transaksi> daftar) {
         double total = 0;
-        for (Transaksi trx : daftarTransaksi) {
+        if (daftar == null) {
+            return total;
+        }
+        for (Transaksi trx : daftar) {
             total += trx.getTotalTagihan();
         }
         return total;
+    }
+
+    public double hitungRataRataTransaksi() {
+        if (daftarTransaksi.isEmpty()) {
+            return 0;
+        }
+        return hitungTotalOmzet() / daftarTransaksi.size();
     }
 }

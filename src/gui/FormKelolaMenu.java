@@ -24,10 +24,13 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
@@ -185,7 +188,7 @@ public class FormKelolaMenu extends JFrame {
         TemaUI.RoundedPanel formCard = new TemaUI.RoundedPanel(14);
         formCard.setLayout(new BorderLayout(0, 14));
         formCard.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
-        formCard.setPreferredSize(new Dimension(370, 0));
+        formCard.setPreferredSize(new Dimension(390, 0));
 
         // Header Form + Badge Mode
         JPanel topForm = new JPanel(new BorderLayout(8, 0));
@@ -203,6 +206,7 @@ public class FormKelolaMenu extends JFrame {
         JPanel bodyForm = new JPanel();
         bodyForm.setOpaque(false);
         bodyForm.setLayout(new BoxLayout(bodyForm, BoxLayout.Y_AXIS));
+        bodyForm.setBorder(new EmptyBorder(0, 0, 4, 6));
 
         JPanel baseFields = new JPanel(new GridBagLayout());
         baseFields.setOpaque(false);
@@ -211,21 +215,32 @@ public class FormKelolaMenu extends JFrame {
         gbc.insets = new Insets(5, 0, 5, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        txtKode = TemaUI.buatTextField(14);
-        txtNama = TemaUI.buatTextField(14);
+        txtKode = TemaUI.buatTextField(10);
+        txtNama = TemaUI.buatTextField(10);
         cmbTipe = new JComboBox<>(new String[]{"Makanan", "Minuman"});
         TemaUI.styleComboBox(cmbTipe);
         cmbTipe.addActionListener(e -> aturFieldSesuaiTipe());
 
-        txtHargaDasar = TemaUI.buatTextField(14);
-        txtStok = TemaUI.buatTextField(14);
+        txtHargaDasar = TemaUI.buatTextField(10);
+        txtStok = TemaUI.buatTextField(5);
+
+        TemaUI.ModernButton btnTambahStok = TemaUI.buatTombolAksenSoft("+ Stok");
+        btnTambahStok.setFont(TemaUI.font(Font.BOLD, 12));
+        btnTambahStok.setBorder(new EmptyBorder(6, 10, 6, 10));
+        btnTambahStok.setToolTipText("Tambah stok ke menu yang dipilih");
+        btnTambahStok.addActionListener(e -> aksiTambahStok());
+
+        JPanel stokRow = new JPanel(new BorderLayout(6, 0));
+        stokRow.setOpaque(false);
+        stokRow.add(txtStok, BorderLayout.CENTER);
+        stokRow.add(btnTambahStok, BorderLayout.EAST);
 
         int row = 0;
         tambahBarisForm(baseFields, gbc, row++, "Kode Menu", txtKode);
         tambahBarisForm(baseFields, gbc, row++, "Nama Menu", txtNama);
         tambahBarisForm(baseFields, gbc, row++, "Kategori", cmbTipe);
         tambahBarisForm(baseFields, gbc, row++, "Harga Dasar (Rp)", txtHargaDasar);
-        tambahBarisForm(baseFields, gbc, row++, "Stok Tersedia", txtStok);
+        tambahBarisForm(baseFields, gbc, row++, "Stok Tersedia", stokRow);
 
         bodyForm.add(baseFields);
         bodyForm.add(Box.createVerticalStrut(12));
@@ -255,8 +270,8 @@ public class FormKelolaMenu extends JFrame {
         gbcM.insets = new Insets(4, 0, 4, 8);
         gbcM.fill = GridBagConstraints.HORIZONTAL;
 
-        txtBiayaKemasan = TemaUI.buatTextField("1500", 14);
-        txtTingkatPedas = TemaUI.buatTextField("0", 14);
+        txtBiayaKemasan = TemaUI.buatTextField("1500", 10);
+        txtTingkatPedas = TemaUI.buatTextField("0", 10);
         tambahBarisForm(cardMakanan, gbcM, 0, "Biaya Kemasan (Rp)", txtBiayaKemasan);
         tambahBarisForm(cardMakanan, gbcM, 1, "Tingkat Pedas (0-5)", txtTingkatPedas);
 
@@ -279,12 +294,17 @@ public class FormKelolaMenu extends JFrame {
         panelDetailKategori.add(cardMinuman, "Minuman");
         detailWrapper.add(panelDetailKategori, BorderLayout.CENTER);
 
-        // Batasi tinggi wrapper agar rapi tidak melar
-        detailWrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE, 132));
         bodyForm.add(detailWrapper);
-        bodyForm.add(Box.createVerticalGlue());
 
-        formCard.add(bodyForm, BorderLayout.CENTER);
+        JPanel scrollContent = buatPanelScrollVertikal(bodyForm);
+
+        JScrollPane scrollForm = new JScrollPane(scrollContent);
+        scrollForm.setBorder(null);
+        scrollForm.setOpaque(false);
+        scrollForm.getViewport().setOpaque(false);
+        scrollForm.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollForm.getVerticalScrollBar().setUnitIncrement(16);
+        formCard.add(scrollForm, BorderLayout.CENTER);
 
         // Tombol Aksi
         JPanel btnPanel = new JPanel(new GridLayout(2, 2, 8, 8));
@@ -449,6 +469,42 @@ public class FormKelolaMenu extends JFrame {
         panel.add(comp, gbc);
     }
 
+    private JPanel buatPanelScrollVertikal(Component isi) {
+        class VerticalScrollPanel extends JPanel implements Scrollable {
+            VerticalScrollPanel() {
+                super(new BorderLayout());
+                setOpaque(false);
+                add(isi, BorderLayout.NORTH);
+            }
+
+            @Override
+            public Dimension getPreferredScrollableViewportSize() {
+                return getPreferredSize();
+            }
+
+            @Override
+            public int getScrollableUnitIncrement(java.awt.Rectangle visibleRect, int orientation, int direction) {
+                return 16;
+            }
+
+            @Override
+            public int getScrollableBlockIncrement(java.awt.Rectangle visibleRect, int orientation, int direction) {
+                return 64;
+            }
+
+            @Override
+            public boolean getScrollableTracksViewportWidth() {
+                return true;
+            }
+
+            @Override
+            public boolean getScrollableTracksViewportHeight() {
+                return false;
+            }
+        }
+        return new VerticalScrollPanel();
+    }
+
     private void aturFieldSesuaiTipe() {
         String tipe = String.valueOf(cmbTipe.getSelectedItem());
         cardDetailLayout.show(panelDetailKategori, "Makanan".equals(tipe) ? "Makanan" : "Minuman");
@@ -538,6 +594,40 @@ public class FormKelolaMenu extends JFrame {
         }
     }
 
+    private void aksiTambahStok() {
+        int baris = tblMenu.getSelectedRow();
+        if (baris == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih menu pada tabel yang ingin ditambah stoknya.");
+            return;
+        }
+        String kode = String.valueOf(modelTabel.getValueAt(baris, 0));
+        MenuItem item = menuService.cariByKode(kode);
+        if (item == null) {
+            return;
+        }
+        String input = JOptionPane.showInputDialog(
+                this,
+                "Masukkan jumlah tambahan stok untuk \"" + item.getNama()
+                        + "\" (stok saat ini: " + item.getStok() + "):",
+                "Tambah Stok Menu",
+                JOptionPane.PLAIN_MESSAGE);
+        if (input == null) {
+            return;
+        }
+        try {
+            int qty = Validator.parseIntPositif(input, "Jumlah Tambahan Stok");
+            menuService.tambahStok(kode, qty);
+            terapkanFilterTabel();
+            isiFormDariTabel();
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Stok \"" + item.getNama() + "\" berhasil ditambah +" + qty
+                            + " (total sekarang: " + item.getStok() + ").");
+        } catch (InputTidakValidException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Gagal Tambah Stok", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
     private void isiFormDariTabel() {
         int baris = tblMenu.getSelectedRow();
         if (baris == -1) {
@@ -570,37 +660,19 @@ public class FormKelolaMenu extends JFrame {
     }
 
     private void terapkanFilterTabel() {
-        ArrayList<MenuItem> hasilCari = menuService.cariByNama(txtCari.getText());
         String filterKategori = String.valueOf(cmbFilterKategori.getSelectedItem());
-
-        ArrayList<MenuItem> terfilter = new ArrayList<>();
-        for (MenuItem item : hasilCari) {
-            if ("Semua Kategori".equals(filterKategori)
-                    || item.getClass().getSimpleName().equalsIgnoreCase(filterKategori)) {
-                terfilter.add(item);
-            }
-        }
+        ArrayList<MenuItem> terfilter = menuService.filterDanCari(filterKategori, txtCari.getText());
         muatTabel(terfilter);
         perbaruiStatistik();
     }
 
     private void perbaruiStatistik() {
-        ArrayList<MenuItem> semua = menuService.getDaftarMenu();
-        int jmlMakanan = 0;
-        int jmlMinuman = 0;
-        int jmlStokTipis = 0;
+        int jmlTotal = menuService.hitungJumlahMenu();
+        int jmlMakanan = menuService.hitungJumlahByKategori("Makanan");
+        int jmlMinuman = menuService.hitungJumlahByKategori("Minuman");
+        int jmlStokTipis = menuService.hitungStokTipis(5);
 
-        for (MenuItem item : semua) {
-            if (item instanceof Makanan) {
-                jmlMakanan++;
-            } else if (item instanceof Minuman) {
-                jmlMinuman++;
-            }
-            if (item.getStok() <= 5) {
-                jmlStokTipis++;
-            }
-        }
-        lblStatTotal.setText(String.valueOf(semua.size()));
+        lblStatTotal.setText(String.valueOf(jmlTotal));
         lblStatMakanan.setText(String.valueOf(jmlMakanan));
         lblStatMinuman.setText(String.valueOf(jmlMinuman));
         lblStatStokTipis.setText(String.valueOf(jmlStokTipis));
@@ -623,8 +695,8 @@ public class FormKelolaMenu extends JFrame {
                     item.getKode(),
                     item.getNama(),
                     item.getClass().getSimpleName(),
-                    String.format("Rp %,.0f", item.getHargaDasar()),
-                    String.format("Rp %,.0f", item.hitungHargaAkhir()),
+                    TemaUI.formatRupiah(item.getHargaDasar()),
+                    TemaUI.formatRupiah(item.hitungHargaAkhir()),
                     item.getDeskripsiKhusus(),
                     item.getStok()
             });

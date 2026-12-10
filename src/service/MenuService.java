@@ -117,6 +117,49 @@ public class MenuService {
         return hasil;
     }
 
+    public ArrayList<MenuItem> filterDanCari(String kategori, String keyword) {
+        ArrayList<MenuItem> hasilCari = cariByNama(keyword);
+        if (kategori == null || kategori.trim().isEmpty()
+                || "Semua Kategori".equalsIgnoreCase(kategori.trim())
+                || "Semua".equalsIgnoreCase(kategori.trim())) {
+            return hasilCari;
+        }
+        ArrayList<MenuItem> hasil = new ArrayList<>();
+        for (MenuItem item : hasilCari) {
+            if (item.getClass().getSimpleName().equalsIgnoreCase(kategori.trim())) {
+                hasil.add(item);
+            }
+        }
+        return hasil;
+    }
+
+    public int hitungJumlahMenu() {
+        return daftarMenu.size();
+    }
+
+    public int hitungJumlahByKategori(String kategori) {
+        if (kategori == null || kategori.trim().isEmpty()) {
+            return 0;
+        }
+        int jumlah = 0;
+        for (MenuItem item : daftarMenu) {
+            if (item.getClass().getSimpleName().equalsIgnoreCase(kategori.trim())) {
+                jumlah++;
+            }
+        }
+        return jumlah;
+    }
+
+    public int hitungStokTipis(int batasMaksimal) {
+        int jumlah = 0;
+        for (MenuItem item : daftarMenu) {
+            if (item.getStok() <= batasMaksimal) {
+                jumlah++;
+            }
+        }
+        return jumlah;
+    }
+
     public ArrayList<MenuItem> getDaftarMenu() {
         return new ArrayList<>(daftarMenu);
     }
@@ -127,6 +170,15 @@ public class MenuService {
             throw new InputTidakValidException("Menu dengan kode " + kode + " tidak ditemukan.");
         }
         item.kurangiStok(qty);
+        FileStorageService.simpanMenu(daftarMenu);
+    }
+
+    public void tambahStok(String kode, int qty) throws InputTidakValidException {
+        MenuItem item = cariByKode(kode);
+        if (item == null) {
+            throw new InputTidakValidException("Menu dengan kode " + kode + " tidak ditemukan.");
+        }
+        item.tambahStok(qty);
         FileStorageService.simpanMenu(daftarMenu);
     }
 }

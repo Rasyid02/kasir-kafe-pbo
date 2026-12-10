@@ -1,10 +1,12 @@
 package service;
 
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import model.ItemPesanan;
 import model.Transaksi;
 
 public class StrukFormatter {
+    private static final Locale LOCALE_ID = Locale.forLanguageTag("id-ID");
     private static final DateTimeFormatter FORMAT_WAKTU = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 
     public static String format(Transaksi transaksi) {
@@ -23,16 +25,16 @@ public class StrukFormatter {
             String kategori = item.getMenu().getClass().getSimpleName();
             sb.append(String.format("[%s] %s\n", kategori, item.getMenu().getNama()));
             sb.append(String.format("  %s\n", item.getMenu().getDeskripsiKhusus()));
-            sb.append(String.format("  %d x Rp %,-10.0f = Rp %,12.0f\n",
+            sb.append(String.format(LOCALE_ID, "  %d x Rp %,-10.0f = Rp %,12.0f\n",
                     item.getJumlah(), item.getMenu().hitungHargaAkhir(), item.hitungSubtotal()));
         }
 
         sb.append("------------------------------------------\n");
-        sb.append(String.format("Total Tagihan : Rp %,15.0f\n", transaksi.getTotalTagihan()));
+        sb.append(String.format(LOCALE_ID, "Total Tagihan : Rp %,15.0f\n", transaksi.getTotalTagihan()));
         sb.append(String.format("Metode Bayar  : %s\n", transaksi.getMetodePembayaran().getNamaMetode()));
         sb.append(String.format("Keterangan    : %s\n", transaksi.getMetodePembayaran().getKeterangan()));
-        sb.append(String.format("Uang Diterima : Rp %,15.0f\n", transaksi.getUangDiterima()));
-        sb.append(String.format("Kembalian     : Rp %,15.0f\n", transaksi.getKembalian()));
+        sb.append(String.format(LOCALE_ID, "Uang Diterima : Rp %,15.0f\n", transaksi.getUangDiterima()));
+        sb.append(String.format(LOCALE_ID, "Kembalian     : Rp %,15.0f\n", transaksi.getKembalian()));
         sb.append("==========================================\n");
         sb.append("      Terima Kasih Atas Kunjungan Anda    \n");
         sb.append("==========================================\n");

@@ -14,6 +14,7 @@ import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -63,6 +64,8 @@ public class TemaUI {
 
     public static final Color SELECTION_BG = new Color(250, 241, 235);
     public static final Color ACCENT_AMBER = new Color(180, 122, 42);
+    public static final Color AMBER_SOFT = new Color(252, 244, 231);
+    public static final Color AMBER_SOFT_HOVER = new Color(246, 232, 208);
 
     // Palet Sidebar Espresso
     public static final Color SIDEBAR_BG = new Color(28, 25, 23);
@@ -72,7 +75,13 @@ public class TemaUI {
     public static final Color SIDEBAR_TEXT = new Color(245, 240, 235);
     public static final Color SIDEBAR_MUTED = new Color(158, 149, 139);
 
+    public static final Locale LOCALE_ID = Locale.forLanguageTag("id-ID");
+
     private static final String FONT_FAMILY = deteksiFont();
+
+    public static String formatRupiah(double nominal) {
+        return "Rp " + String.format(LOCALE_ID, "%,.0f", nominal);
+    }
 
     private static String deteksiFont() {
         String os = System.getProperty("os.name", "").toLowerCase();
@@ -203,6 +212,10 @@ public class TemaUI {
 
     public static ModernButton buatTombolDangerSoft(String teks) {
         return new ModernButton(teks, DANGER_SOFT, DANGER_SOFT_HOVER, DANGER, new Color(242, 206, 200));
+    }
+
+    public static ModernButton buatTombolAksenSoft(String teks) {
+        return new ModernButton(teks, AMBER_SOFT, AMBER_SOFT_HOVER, new Color(148, 92, 24), new Color(235, 210, 174));
     }
 
     public static ModernButton buatTombolNetral(String teks) {
